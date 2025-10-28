@@ -1,0 +1,133 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model ContactMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String
+  message   String
+  viewed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Course {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  code        String
+  duration    String
+  students    Int      @default(0)
+  coordinator String
+  status      String   @default("ativo")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  documents   Document[]
+}
+
+
+model Permission {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  category    String
+  roles       String[] // Array de roles que têm esta permissão
+  status      String   @default("ativo")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Role {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  permissions String[] // Array de permissões
+  users       User[]
+  status      String   @default("ativo")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id                String              @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  email             String              @unique
+  password          String
+  ra                String? // Registro Acadêmico (apenas para alunos)
+  course            String? // Curso (apenas para alunos)  
+  status            String              @default("ativo") // ativo, inativo, suspenso
+  lastLogin         DateTime?
+  emailVerified     Boolean             @default(false)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  role              Role?               @relation(fields: [roleId], references: [id])
+  roleId            String?             @db.ObjectId
+  StudentSubmission StudentSubmission[]
+  PasswordResetToken PasswordResetToken[]
+
+  @@map("users")
+}
+
+model Document {
+  id                String              @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  description       String?
+  studentName       String
+  course            String
+  courseId          String?             @db.ObjectId
+  courseRef         Course?             @relation(fields: [courseId], references: [id])
+  ra                String
+  status            String // "entregue" | "pendente" | "nao-iniciado"
+  type              String // "supervisionado" | "equivalencia"
+  version           String              @default("v1.0")
+  fileName          String? // Nome do arquivo original
+  filePath          String? // Caminho do arquivo no servidor
+  fileSize          Int? // Tamanho do arquivo em bytes
+  mimeType          String? // Tipo MIME do arquivo
+  downloads         Int                 @default(0)
+  submissionDate    DateTime?
+  approvalDate      DateTime?
+  supervisor        String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  StudentSubmission StudentSubmission[]
+}
+
+model StudentSubmission {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String   @db.ObjectId
+  user            User     @relation(fields: [userId], references: [id])
+  documentModelId String   @db.ObjectId
+  documentModel   Document @relation(fields: [documentModelId], references: [id])
+  fileName        String
+  filePath        String
+  fileSize        Int
+  mimeType        String
+  status          String   @default("enviado") // enviado | em-analise | aprovado | reprovado
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model PasswordResetToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("password_reset_tokens")
+}
