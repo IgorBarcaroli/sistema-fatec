@@ -5,9 +5,9 @@ import Navbar from "@/components/Navbar"
 import { ArrowLeft, CheckCircle, Eye, EyeOff, Lock, Mail, Shield, User } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useState, Suspense } from "react"
 
-export default function RedefinirSenhaPage() {
+function RedefinirSenhaForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
     const token = searchParams.get('token')
@@ -368,5 +368,30 @@ export default function RedefinirSenhaPage() {
 
             <Footer />
         </div>
+    )
+}
+
+function LoadingFallback() {
+    return (
+        <div className="bg-gray-50 min-h-screen text-slate-700 font-sans">
+            <Navbar />
+            <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div className="flex items-center justify-center min-h-[400px]">
+                    <div className="flex flex-col items-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+                        <p className="text-slate-600">Carregando...</p>
+                    </div>
+                </div>
+            </main>
+            <Footer />
+        </div>
+    )
+}
+
+export default function RedefinirSenhaPage() {
+    return (
+        <Suspense fallback={<LoadingFallback />}>
+            <RedefinirSenhaForm />
+        </Suspense>
     )
 }
