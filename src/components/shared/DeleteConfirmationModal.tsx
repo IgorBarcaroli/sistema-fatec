@@ -35,8 +35,8 @@ export default function DeleteConfirmationModal({ onClose, onConfirm }: DeleteCo
                 
                 <div className="mb-6">
                     <p className="text-slate-700">
-                        Tem certeza que deseja excluir esta permissão? Esta ação removerá permanentemente 
-                        a permissão do sistema e pode afetar os usuários que possuem esta permissão.
+                        Tem certeza que deseja excluir este cargo? Esta ação removerá permanentemente 
+                        o cargo do sistema e pode afetar os usuários que possuem este cargo.
                     </p>
                 </div>
                 

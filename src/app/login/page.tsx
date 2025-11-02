@@ -50,7 +50,7 @@ export default function LoginPage() {
 
             // Usar o hook de autenticação para salvar os dados
             login(data.user, data.token)
-
+            console.log(data.user.role)
             // Redirecionar baseado no tipo de usuário
             switch (data.user.role) {
                 case "admin":
@@ -66,7 +66,7 @@ export default function LoginPage() {
                     router.push("/aluno")
                     break
                 default:
-                    router.push("/")
+                    router.push("/admin")
                     break
             }
         } catch (error) {

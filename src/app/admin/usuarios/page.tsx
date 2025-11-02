@@ -31,9 +31,19 @@ export default function UsuariosPage() {
     const { roles: rolesData, loading: rolesLoading, error: rolesError } = useRoles()
     const { courses: coursesData, loading: coursesLoading, error: coursesError } = useCourses()
 
+    // Função para converter nome do role para slug
+    const roleNameToSlug = (name: string): string => {
+        const normalized = name.toLowerCase()
+        if (normalized.includes("administrador") || normalized.includes("admin")) return "admin"
+        if (normalized.includes("coordenador")) return "coordenador"
+        if (normalized.includes("supervisor")) return "supervisor"
+        if (normalized.includes("aluno")) return "aluno"
+        return ""
+    }
+
     // Transformar dados para o formato esperado pelos componentes
     const roles = rolesData.map(role => ({
-        value: role.name.toLowerCase(),
+        value: roleNameToSlug(role.name),
         label: role.name
     }))
 
@@ -50,27 +60,27 @@ export default function UsuariosPage() {
         return matchesSearch && matchesRole
     })
 
-    const getRoleColor = (role: string) => {
-        // Buscar o role nos dados dinâmicos
-        const roleData = rolesData.find(r => r.name.toLowerCase() === role.toLowerCase())
-        if (!roleData) return "bg-gray-100 text-gray-800"
-
-        // Usar cores baseadas no nome do role
-        const roleName = roleData.name.toLowerCase()
-        if (roleName.includes("administrador") || roleName.includes("admin")) {
+    const getRoleColor = (roleSlug: string) => {
+        // Usar cores baseadas no slug do role
+        if (roleSlug === "admin") {
             return "bg-red-100 text-red-800"
-        } else if (roleName.includes("coordenador")) {
+        } else if (roleSlug === "coordenador") {
             return "bg-blue-100 text-blue-800"
-        } else if (roleName.includes("aluno")) {
+        } else if (roleSlug === "aluno") {
             return "bg-green-100 text-green-800"
+        } else if (roleSlug === "supervisor") {
+            return "bg-purple-100 text-purple-800"
         } else {
             return "bg-gray-100 text-gray-800"
         }
     }
 
-    const getRoleLabel = (role: string) => {
-        // Buscar o role nos dados dinâmicos
-        const roleData = rolesData.find(r => r.name.toLowerCase() === role.toLowerCase())
+    const getRoleLabel = (roleSlug: string) => {
+        // Buscar o role nos dados dinâmicos usando o slug
+        const roleData = rolesData.find(r => {
+            const slug = roleNameToSlug(r.name)
+            return slug === roleSlug
+        })
         return roleData ? roleData.name : "Desconhecido"
     }
 
